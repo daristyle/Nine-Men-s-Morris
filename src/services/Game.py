@@ -1,19 +1,20 @@
 from repository.Repository import Repository
 from domain.Board import Board
+from services.DumbComputer import DumbComputer
 
 class GameException(Exception):
     pass
 
 class Game:
-    #TODO check validity of human moves
-    def __init__(self, human_status, repository = Repository(), computer = None):
+    def __init__(self, human_status, repository = Repository()):
         self._repo = repository
-        self._computer = computer
 
         self._human_status = human_status
         self._computer_status = Board.Status.BLACK
         if human_status == Board.Status.BLACK:
             self._computer_status = Board.Status.WHITE
+
+        self._computer = DumbComputer(self._human_status, self._computer_status)
 
         self._human_soldiers = 0
         self._computer_soldiers = 0
@@ -44,13 +45,20 @@ class Game:
         if not self._human_finished_soldiers:
             raise GameException("Place all the soldiers first")
 
+        node = self._repo.board[pos_from]
+        if pos_to not in [node.up, node.down, node.left, node.right] and self._human_soldiers > 3:
+            raise GameException("Soldiers must move one tile at a time")
+
         self._repo.move(pos_from, pos_to)
 
     def computer_move(self):
         if not self._computer_finished_soldiers:
             raise GameException("Place all the soldiers first")
 
-        pos_from, pos_to = self._computer.get_move(self._repo.board)
+        if self._computer_soldiers >= 3:
+            pos_from, pos_to = self._computer.get_move(self._repo.board)
+        else:
+            pos_from, pos_to = self._computer.get_any_move(self._repo.board)
 
         self._repo.move(pos_from, pos_to)
 
