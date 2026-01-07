@@ -7,7 +7,7 @@ class SmartComputer(DumbComputer):
         super().__init__(human_status, computer_status)
         self.__remove_pos = "null"
 
-        self._depth = 1
+        self._depth = 2
 
     def _opposite_status(self, status):
         if status == Board.Status.WHITE:
@@ -21,22 +21,20 @@ class SmartComputer(DumbComputer):
         for pos, node in board.board.items():
             if node.status == self._opposite_status(status) and not board.check_mill(pos):
                 temp = copy.deepcopy(board)
-                temp.remove(pos, status)
+                temp.remove(pos, self._opposite_status(status))
                 l.append([temp, pos])
 
         if len(l) == 0:
             for pos, node in board.board.items():
                 if node.status == self._opposite_status(status):
                     temp = copy.deepcopy(board)
-                    temp.remove(pos, status)
+                    temp.remove(pos, self._opposite_status(status))
                     l.append([temp, pos])
 
         return l
 
     def _boards_place(self, board: Board, status):
         l = []
-        for idx, n in board.board.items():
-            print(str(idx) + "   " + str(n.status))
         for pos, node in board.board.items():
             if node.status == Board.Status.FREE:
                 temp = copy.deepcopy(board)
@@ -44,9 +42,6 @@ class SmartComputer(DumbComputer):
                     temp.place(pos, status)
                     l.append([temp, pos])
                 except Mill:
-                    print(pos)
-                    for idx, n in temp.board.items():
-                        print(str(idx) + "   " + str(n.status))
                     aux = self._boards_remove(temp, status)
                     for i in range(0, len(aux)):
                         aux[i].append(pos)
@@ -127,14 +122,14 @@ class SmartComputer(DumbComputer):
                 score += sign * 15
 
                 if board.check_mill(pos):
-                    score += sign * 30
+                    score += sign * 50
 
                 for neighbor in [node.left, node.right, node.up, node.down]:
                     if board.board[neighbor].status == Board.Status.FREE:
-                        score += sign * 8
+                        score += sign * 5
 
                 if self._almost_mill(pos, board.board):
-                    score += sign * 15
+                    score += sign * 20
 
         return score
 
@@ -208,6 +203,7 @@ class SmartComputer(DumbComputer):
                 best_score = score
                 best_pos = l[-1]
                 if len(l) > 2:
+                    print(l)
                     self.__remove_pos = l[1]
                 else:
                     self.__remove_pos = "null"
@@ -227,6 +223,7 @@ class SmartComputer(DumbComputer):
                 best_score = score
                 best_mov = l[-1]
                 if len(l) > 2:
+                    print(l)
                     self.__remove_pos = l[1]
                 else:
                     self.__remove_pos = "null"
@@ -253,7 +250,10 @@ class SmartComputer(DumbComputer):
         return best_mov
 
     def get_remove(self, board: Board):
+        if self.__remove_pos == "null":
+            raise Exception("Bad Remove")
         best_remove = self.__remove_pos
+        print(best_remove)
         self.__remove_pos = "null"
 
         return best_remove
