@@ -1,13 +1,13 @@
 import random
 
-from domain.Board import Board
+from src.domain.Board import Board
 
 class DumbComputer:
     def __init__(self, human_status, computer_status):
         self._human_status = human_status
         self._computer_status = computer_status
 
-    def __almost_vertical_mill_centered(self, pos, brd):
+    def _almost_vertical_mill_centered(self, pos, brd):
         """
         Returns true iff there is almost a vertical mill centered at position pos on the board brd
         """
@@ -22,7 +22,7 @@ class DumbComputer:
 
         return count == 2
 
-    def __almost_horizontal_mill_centered(self, pos, brd):
+    def _almost_horizontal_mill_centered(self, pos, brd):
         """
         Returns true iff there is almost a horizontal mill centered at position pos on the board brd
         """
@@ -37,46 +37,46 @@ class DumbComputer:
 
         return count == 2
 
-    def __almost_vertical_mill(self, pos, brd):
+    def _almost_vertical_mill(self, pos, brd):
         """
         Returns true iff there is almost a vertical mill on the board brd that contains position pos
         """
         node = brd[pos]
-        return (self.__almost_vertical_mill_centered(pos, brd) or self.__almost_vertical_mill_centered(node.up, brd) or
-                self.__almost_vertical_mill_centered(node.down, brd))
+        return (self._almost_vertical_mill_centered(pos, brd) or self._almost_vertical_mill_centered(node.up, brd) or
+                self._almost_vertical_mill_centered(node.down, brd))
 
-    def __almost_horizontal_mill(self, pos, brd):
+    def _almost_horizontal_mill(self, pos, brd):
         """
         Return true iff there is almost a horizontal mill on the board brd that contains position pos
         """
         node = brd[pos]
-        return (self.__almost_horizontal_mill_centered(pos, brd) or self.__almost_horizontal_mill_centered(node.left, brd)
-                or self.__almost_horizontal_mill_centered(node.right, brd))
+        return (self._almost_horizontal_mill_centered(pos, brd) or self._almost_horizontal_mill_centered(node.left, brd)
+                or self._almost_horizontal_mill_centered(node.right, brd))
 
-    def __almost_mill(self, pos, brd):
+    def _almost_mill(self, pos, brd):
         """
         Return true iff there is almost a mill on the board brd that contains position pos
         """
-        return self.__almost_vertical_mill(pos, brd) or self.__almost_horizontal_mill(pos, brd)
+        return self._almost_vertical_mill(pos, brd) or self._almost_horizontal_mill(pos, brd)
 
-    def get_place(self, board: Board):
+    def get_place(self, board: Board, computer_remaining, human_remaining):
         locations = []
-        for [pos, node] in board.board:
+        for [pos, node] in board.board.items():
             if node.status == Board.Status.FREE:
-                if self.__almost_mill(pos, board.board):
+                if self._almost_mill(pos, board.board):
                     return pos
-            locations.append(pos)
+                locations.append(pos)
 
         idx = random.randint(0, len(locations) - 1)
         return locations[idx]
 
     def get_move(self, board: Board):
         locations = []
-        for [pos, node] in board.board:
+        for [pos, node] in board.board.items():
             if node.status == self._computer_status:
                 for neighbour in [node.left, node.right, node.up, node.down]:
                     if board.board[neighbour].status == Board.Status.FREE:
-                        if self.__almost_mill(neighbour, board.board):
+                        if self._almost_mill(neighbour, board.board):
                             return pos, neighbour
                         locations.append((pos, neighbour))
 
@@ -86,9 +86,9 @@ class DumbComputer:
     def get_any_move(self, board: Board):
         locations = []
         pos_to = ""
-        for [pos, node] in board.board:
+        for [pos, node] in board.board.items():
             if node.status == Board.Status.FREE:
-                if self.__almost_mill(pos, board.board):
+                if self._almost_mill(pos, board.board):
                     pos_to = pos
                     break
                 locations.append(pos)
@@ -97,7 +97,7 @@ class DumbComputer:
         if pos_to == "":
             pos_to = locations[idx]
 
-        for [pos, node] in board.board:
+        for [pos, node] in board.board.items():
             if node.status == self._computer_status:
                 locations.append(pos)
 
@@ -109,7 +109,7 @@ class DumbComputer:
     def get_remove(self, board: Board):
         locations = []
 
-        for [pos, node] in board.board:
+        for [pos, node] in board.board.items():
             if node.status == self._human_status:
                 if not board.check_mill(pos):
                     locations.append(pos)

@@ -1,8 +1,8 @@
-from domain.Board import Board
+from src.domain.Board import Board
 
 class Repository:
-    def __init__(self, board = Board()):
-        self._board = board
+    def __init__(self):
+        self._board = Board()
 
     @property
     def board(self):
@@ -24,9 +24,21 @@ class Repository:
         """
         self._board.move(pos_from, pos_to)
 
-    def remove(self, pos):
+    def remove(self, pos, status):
         """
         Removes a soldier from position pos
-        Raises BoardException if the position is invalid or if it is free
+        Raises BoardException if the position is invalid or if it is free or id the soldier does not have the right status
         """
-        self._board.remove(pos)
+        self._board.remove(pos, status)
+
+    def moves_left_for_both(self):
+        """
+        Return true iff there is at least one move left for both players
+        """
+        return self._board.moves_left_for_both()
+
+    def check_mill(self, pos):
+        """
+        Return true iff there is at least one mill that contains pos
+        """
+        return self._board.check_mill(pos)

@@ -59,7 +59,7 @@ class Board:
         Return true iff there is a vertical mill centered at pos
         """
         node = self._board[pos]
-        if node.status == self._board[node.up] == self._board[node.down]:
+        if node.status == self._board[node.up].status == self._board[node.down].status:
             if node.status == self.Status.WHITE or node.status == self.Status.BLACK:
                 return True
         
@@ -70,7 +70,7 @@ class Board:
         Return true iff there is an horizontal mill centered at pos
         """
         node = self._board[pos]
-        if node.status == self._board[node.left] == self._board[node.right]:
+        if node.status == self._board[node.left].status == self._board[node.right].status:
             if node.status == self.Status.WHITE or node.status == self.Status.BLACK:
                 return True
         
@@ -87,14 +87,12 @@ class Board:
         """
         Return true iff there is a horizontal mill which contains pos
         """
-        
         return self.check_horizontal_mill_centered(pos) or self.check_horizontal_mill_centered(self._board[pos].left) or self.check_horizontal_mill_centered(self._board[pos].right)
     
     def check_mill(self, pos):
         """
         Return true iff there is a mill which contains pos
         """
-        
         return self.check_vertical_mill(pos) or self.check_horizontal_mill(pos)
         
 
@@ -135,21 +133,37 @@ class Board:
         if self.check_mill(pos_to):
             raise Mill
 
-    def remove(self, pos):
+    def remove(self, pos, status):
         """
         Removes a soldier from position pos
-        Raises BoardException if the position is invalid or if it is free
+        Raises BoardException if the position is invalid or if it is free or if the soldier does not have the right status
         """
         if pos not in self._board or pos == "null":
             raise BoardException("Invalid position")
         if self._board[pos].status == self.Status.FREE:
             raise BoardException("Position free")
+        if self._board[pos].status != status:
+            raise BoardException("Remove an enemy soldier")
 
         self._board[pos].status = self.Status.FREE
+
+    def moves_left(self, status):
+        for pos, node in self._board.items():
+            if node.status == status:
+                for neighbor in [node.left, node.right, node.up, node.down]:
+                    if self._board[neighbor].status == self.Status.FREE:
+                        return True
+        return False
+
+    def moves_left_for_both(self):
+        """
+        Return true iff there is at least one move left for both players
+        """
+        return self.moves_left(self.Status.WHITE) and self.moves_left(self.Status.BLACK)
+
 
     @property
     def board(self):
         brd = self._board.copy()
-        brd.pop("null")
-        
+
         return brd
