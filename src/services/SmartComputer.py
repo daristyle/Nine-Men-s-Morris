@@ -7,7 +7,7 @@ class SmartComputer(DumbComputer):
         super().__init__(human_status, computer_status)
         self.__remove_pos = "null"
 
-        self._depth = 2
+        self._depth = 3
 
     def _opposite_status(self, status):
         if status == Board.Status.WHITE:
@@ -122,14 +122,14 @@ class SmartComputer(DumbComputer):
                 score += sign * 15
 
                 if board.check_mill(pos):
-                    score += sign * 50
+                    score += sign * 70 + (sign + 1) * 10
 
                 for neighbor in [node.left, node.right, node.up, node.down]:
                     if board.board[neighbor].status == Board.Status.FREE:
-                        score += sign * 5
+                        score += sign * 3
 
                 if self._almost_mill(pos, board.board):
-                    score += sign * 20
+                    score += sign * 23
 
         return score
 
@@ -191,6 +191,8 @@ class SmartComputer(DumbComputer):
             return min_value
 
     def get_place(self, board: Board, computer_remaining, human_remaining):
+        self._depth = 3
+
         best_score = -10 ** 9 - 1
         best_pos = "null"
 
@@ -211,6 +213,8 @@ class SmartComputer(DumbComputer):
         return best_pos
 
     def get_move(self, board: Board):
+        self._depth = 4
+
         best_score = -10 ** 9 - 1
         best_mov = "null"
 
@@ -231,6 +235,8 @@ class SmartComputer(DumbComputer):
         return best_mov
 
     def get_any_move(self, board: Board):
+        self._depth = 4
+
         best_score = -10 ** 9 - 1
         best_mov = "null"
 
