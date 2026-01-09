@@ -10,6 +10,11 @@ class SmartComputer(DumbComputer):
         self._depth = 3
 
     def _opposite_status(self, status):
+        """
+        Returns Board.Status.BLACK if status is Board.Status.WHITE
+        Returns Board.Status.WHITE if status is Board.Status.BLACK
+        Returns Board.Status.FREE else
+        """
         if status == Board.Status.WHITE:
             return Board.Status.BLACK
         elif status == Board.Status.BLACK:
@@ -17,6 +22,9 @@ class SmartComputer(DumbComputer):
         return Board.Status.FREE
 
     def _boards_remove(self, board: Board, status):
+        """
+        Returns all the possible boards after removing a soldier of the opposite status
+        """
         l = []
         for pos, node in board.board.items():
             if node.status == self._opposite_status(status) and not board.check_mill(pos):
@@ -34,6 +42,9 @@ class SmartComputer(DumbComputer):
         return l
 
     def _boards_place(self, board: Board, status):
+        """
+        Returns all the possible boards after placing a soldier of type status
+        """
         l = []
         for pos, node in board.board.items():
             if node.status == Board.Status.FREE:
@@ -50,6 +61,9 @@ class SmartComputer(DumbComputer):
         return l
 
     def _boards_move_adjacent(self, board: Board, status):
+        """
+        Returns all the possible boards after moving a soldier of type status, if the player cannot fly
+        """
         l = []
         for pos, node in board.board.items():
             if node.status == status:
@@ -69,6 +83,9 @@ class SmartComputer(DumbComputer):
         return l
 
     def _boards_move_any(self, board: Board, status):
+        """
+        Returns all the possible boards after moving a soldier of type status, if the player can fly
+        """
         l = []
         free = []
         for pos, node in board.board.items():
@@ -91,6 +108,9 @@ class SmartComputer(DumbComputer):
         return l
 
     def _check_winner(self, board: Board, computer_remaining, human_remaining):
+        """
+        Returns the winner of the game or None if the game is not won yet
+        """
         if computer_remaining > 0 or human_remaining > 0:
             return None
 
@@ -109,6 +129,9 @@ class SmartComputer(DumbComputer):
         return None
 
     def _evaluate_board(self, board: Board, winner):
+        """
+        Returns the score of the board, given the winner
+        """
         if winner == self._computer_status:
             return 10 ** 9
         if winner == self._human_status:
@@ -134,6 +157,9 @@ class SmartComputer(DumbComputer):
         return score
 
     def _minimax(self, board: Board, computer_remaining, human_remaining, alpha, beta, depth, maximizing):
+        """
+        Returns the maximum score that can be achieved in depth moves
+        """
         winner = self._check_winner(board, computer_remaining, human_remaining)
         if depth == 0 or winner is not None:
             return self._evaluate_board(board, winner)
@@ -191,6 +217,10 @@ class SmartComputer(DumbComputer):
             return min_value
 
     def get_place(self, board: Board, computer_remaining, human_remaining):
+        """
+        Returns the position where the computer wants to place a solider on the Board board, knowing that he has computer_remaining
+        soldiers remaining and the other player has human_remaining soliders remaining
+        """
         self._depth = 3
 
         best_score = -10 ** 9 - 1
@@ -213,6 +243,9 @@ class SmartComputer(DumbComputer):
         return best_pos
 
     def get_move(self, board: Board):
+        """
+        Returns a tuple (from, to) with the move he wants to make if he only cant fly
+        """
         self._depth = 4
 
         best_score = -10 ** 9 - 1
@@ -235,6 +268,9 @@ class SmartComputer(DumbComputer):
         return best_mov
 
     def get_any_move(self, board: Board):
+        """
+        Returns a tuple (from, to) with the move he wants to make if he can fly
+        """
         self._depth = 4
 
         best_score = -10 ** 9 - 1
@@ -256,6 +292,9 @@ class SmartComputer(DumbComputer):
         return best_mov
 
     def get_remove(self, board: Board):
+        """
+        Returns the position he wants to remove a soldier from
+        """
         if self.__remove_pos == "null":
             raise Exception("Bad Remove")
         best_remove = self.__remove_pos

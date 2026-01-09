@@ -60,6 +60,10 @@ class DumbComputer:
         return self._almost_vertical_mill(pos, brd) or self._almost_horizontal_mill(pos, brd)
 
     def get_place(self, board: Board, computer_remaining, human_remaining):
+        """
+        Returns the position where the computer wants to place a solider on the Board board, knowing that he has computer_remaining
+        soldiers remaining and the other player has human_remaining soliders remaining
+        """
         locations = []
         for [pos, node] in board.board.items():
             if node.status == Board.Status.FREE:
@@ -71,6 +75,9 @@ class DumbComputer:
         return locations[idx]
 
     def get_move(self, board: Board):
+        """
+        Returns a tuple (from, to) with the move he wants to make if he only cant fly
+        """
         locations = []
         for [pos, node] in board.board.items():
             if node.status == self._computer_status:
@@ -84,6 +91,9 @@ class DumbComputer:
         return locations[idx]
 
     def get_any_move(self, board: Board):
+        """
+        Returns a tuple (from, to) with the move he wants to make if he can fly
+        """
         locations = []
         pos_to = ""
         for [pos, node] in board.board.items():
@@ -107,6 +117,9 @@ class DumbComputer:
         return pos_from, pos_to
 
     def get_remove(self, board: Board):
+        """
+        Returns the position he wants to remove a soldier from
+        """
         locations = []
 
         for [pos, node] in board.board.items():

@@ -148,6 +148,9 @@ class Board:
         self._board[pos].status = self.Status.FREE
 
     def moves_left(self, status):
+        """
+        Return true iff there is at least one move left for the player that plays with the color status
+        """
         for pos, node in self._board.items():
             if node.status == status:
                 for neighbor in [node.left, node.right, node.up, node.down]:

@@ -63,6 +63,9 @@ class GUI:
         self.__generate_coords()
 
     def __generate_coords(self):
+        """
+        Generates the coordinates of each point on the board
+        """
         cx, cy = self.width // 2, self.height // 2
         step = (min(self.width, self.height) - self.border) // 6
 
@@ -80,6 +83,9 @@ class GUI:
                 self.coords[node] = (cx + dir[0] * step * ring + self.offsetx, cy + dir[1] * step * ring + self.offsety)
 
     def _draw_lines(self):
+        """
+        Draws all the lines of the board
+        """
         squares = [
             ["7a", "7g", "1g", "1a"],
             ["6b", "6f", "2f", "2b"],
@@ -100,6 +106,9 @@ class GUI:
             pygame.draw.line(self.screen, self.colors["lines"], self.coords[a], self.coords[b], self.line_width)
 
     def draw_game(self, board, selected_node = None, message = "", error_message = ""):
+        """
+        Draws the game screen, showing the message and error message and highlighting the selected node
+        """
         self.screen.fill(self.colors["bg"])
 
         self._draw_lines()
@@ -142,6 +151,9 @@ class GUI:
         pygame.display.flip()
 
     def get_node_at_mouse(self):
+        """
+        Returns the node that is at the position of the mouse or "null"
+        """
         mx, my = pygame.mouse.get_pos()
         for id, (px, py) in self.coords.items():
             dx = mx - px
@@ -152,6 +164,10 @@ class GUI:
         return "null"
 
     def _draw_button(self, rect, text, mouse_pos):
+        """
+        Draws a button at the position of rect with the text over the button, highlights the button if the position of
+        the mouse is over it
+        """
         color = self.colors["btn_hover"] if rect.collidepoint(mouse_pos) else self.colors["btn_idle"]
 
         pygame.draw.rect(self.screen, color, rect, border_radius=self.button_border_radius)
@@ -163,6 +179,9 @@ class GUI:
         self.screen.blit(text_surf, text_rect)
 
     def draw_main_menu(self):
+        """
+        Draws the main menu screen
+        """
         self.screen.fill(self.colors["bg"])
 
         title_surf = self.font.render("Nine men's morris", True, self.colors["lines"])
@@ -177,6 +196,9 @@ class GUI:
         pygame.display.flip()
 
     def check_menu_click(self):
+        """
+        Returns the text of the button that is at the position of the mouse or None
+        """
         mouse_pos = pygame.mouse.get_pos()
 
         if self.btn_easy.collidepoint(mouse_pos):
@@ -189,14 +211,23 @@ class GUI:
         return None
 
     def draw_end_screen(self, msg):
+        """
+        Draws the end screen with the message msg
+        """
         self.draw_game(self._game_manager.board().board, message=msg)
         self._draw_button(self.btn_play_again, "Play Again", pygame.mouse.get_pos())
         pygame.display.flip()
 
     def wait_frame(self):
+        """
+        Waits for a frame
+        """
         self.clock.tick(10)
 
     def end_screen(self, msg):
+        """
+        Manages the end screen
+        """
         self.draw_end_screen(msg)
 
         exited = False
@@ -216,6 +247,9 @@ class GUI:
             self.start()
 
     def game(self, mode):
+        """
+        Manages the game logic
+        """
         self._game_manager = Game(Board.Status.WHITE, mode)
 
         exited = finished = False
@@ -326,6 +360,9 @@ class GUI:
             self.end_screen("You won!" if turn == 1 else "You lost!")
 
     def start(self):
+        """
+        Manages the main menu
+        """
         self.draw_main_menu()
 
         btn = None
